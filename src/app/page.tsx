@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { QuestionCard } from "@/components/question-card";
 import { QuestionForm } from "@/components/question-form";
 import { StatsPill } from "@/components/stats-pill";
@@ -13,8 +14,9 @@ import { cn } from "@/lib/utils";
 const PAGE_SIZE = 10;
 
 export default function Home() {
+  const [sortBy, setSortBy] = useState<"likes" | "recent">("likes");
   const { questions, loading, loadingMore, hasMore, error, loadMore } =
-    useQuestions(PAGE_SIZE);
+    useQuestions(PAGE_SIZE, sortBy);
   const spotlightRef = useRef<HTMLDivElement>(null);
 
   // 滑鼠跟隨光暈：直接寫 CSS var，零 React 介入
@@ -64,62 +66,62 @@ export default function Home() {
 
           <div className="relative grid gap-6 lg:grid-cols-[1fr_200px] lg:items-start">
             <div className="flex flex-col gap-5">
-          <motion.div
-            variants={{
-              hidden: { opacity: 0, y: -6 },
-              show: { opacity: 1, y: 0 },
-            }}
-            className="flex items-center justify-between"
-          >
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-              <span className="inline-block h-px w-6 bg-foreground/30" />
-              <span>AI × 教學 · 2026</span>
-            </div>
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0, y: -6 },
+                  show: { opacity: 1, y: 0 },
+                }}
+                className="flex items-center justify-between"
+              >
+                <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <span className="inline-block h-px w-6 bg-foreground/30" />
+                  <span>AI × 教學 · 2026</span>
+                </div>
                 <div className="lg:hidden">
                   <ThemeToggle />
                 </div>
-          </motion.div>
+              </motion.div>
 
-          <motion.h1
-            variants={{
-              hidden: { opacity: 0, y: 14 },
-              show: { opacity: 1, y: 0 },
-            }}
-            className="font-display text-5xl leading-[0.95] tracking-tight sm:text-6xl"
-          >
-            <span className="italic">Class</span>
-            <span>Wall</span>
-            <span className="text-primary">.</span>
-          </motion.h1>
+              <motion.h1
+                variants={{
+                  hidden: { opacity: 0, y: 14 },
+                  show: { opacity: 1, y: 0 },
+                }}
+                className="font-display text-5xl leading-[0.95] tracking-tight sm:text-6xl"
+              >
+                <span className="italic">Class</span>
+                <span>Wall</span>
+                <span className="text-primary">.</span>
+              </motion.h1>
 
-          <motion.p
-            variants={{
-              hidden: { opacity: 0, y: 10 },
-              show: { opacity: 1, y: 0 },
-            }}
-            className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base"
-          >
-            一道屬於這間教室的匿名問答牆——
-            <span className="font-display italic text-foreground">
-              想問什麼，就大方問
-            </span>
-            。 即時同步、按讚衝榜、誰都看得到。
-          </motion.p>
+              <motion.p
+                variants={{
+                  hidden: { opacity: 0, y: 10 },
+                  show: { opacity: 1, y: 0 },
+                }}
+                className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base"
+              >
+                一道屬於這間教室的匿名問答牆——
+                <span className="font-display italic text-foreground">
+                  想問什麼，就大方問
+                </span>
+                。 即時同步、按讚衝榜、誰都看得到。
+              </motion.p>
 
-          <motion.div
-            variants={{
-              hidden: { opacity: 0, y: 8 },
-              show: { opacity: 1, y: 0 },
-            }}
-            className="flex flex-wrap items-center gap-2 pt-1"
-          >
-            <StatsPill label="問題" value={questions.length} />
-            <StatsPill label="總 +1" value={totalLikes} accent />
-            <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 backdrop-blur-md px-3 py-1.5 text-[12px]">
-              <span className="live-dot" aria-hidden />
-              <span className="text-muted-foreground">即時連線中</span>
-            </span>
-          </motion.div>
+              <motion.div
+                variants={{
+                  hidden: { opacity: 0, y: 8 },
+                  show: { opacity: 1, y: 0 },
+                }}
+                className="flex flex-wrap items-center gap-2 pt-1"
+              >
+                <StatsPill label="問題" value={questions.length} />
+                <StatsPill label="總 +1" value={totalLikes} accent />
+                <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 backdrop-blur-md px-3 py-1.5 text-[12px]">
+                  <span className="live-dot" aria-hidden />
+                  <span className="text-muted-foreground">即時連線中</span>
+                </span>
+              </motion.div>
 
               <motion.div
                 variants={{
@@ -176,14 +178,27 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="flex items-baseline justify-between gap-3"
+            className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between"
           >
             <h2 className="font-display text-2xl tracking-tight sm:text-3xl">
               牆上的問題
             </h2>
-            <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-              依讚數排序 · 每頁 {PAGE_SIZE} 題
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                {sortBy === "likes" ? "依讚數排序" : "依最新排序"} · 每頁{" "}
+                {PAGE_SIZE} 題
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setSortBy((prev) => (prev === "likes" ? "recent" : "likes"))
+                }
+              >
+                {sortBy === "likes" ? "切換到最新" : "切換到依讚數"}
+              </Button>
+            </div>
           </motion.div>
 
           {loading ? (
